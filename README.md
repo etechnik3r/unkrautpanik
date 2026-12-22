@@ -11,7 +11,7 @@
 
 ## 🎮 Spielidee
 
-Ein Pflasterhof wird von Unkraut überrannt. Du musst Gräser und Löwenzahn aus den Fugen entfernen, bevor der Hof komplett zugewuchert ist. Die Schwierigkeit steigt exponentiell – wie lange hältst du durch?
+Ein Pflasterhof wird von Unkraut überrannt. Du jätest dich durch die Jahreszeiten, sammelst Kombos und hältst den Hof frei, so lange es geht. Bei 100 % Verwucherung ist Schluss.
 
 **[▶️ Jetzt spielen](https://etechnik3r.github.io/unkrautpanik/unkrautpanik.html)**
 
@@ -21,18 +21,17 @@ Ein Pflasterhof wird von Unkraut überrannt. Du musst Gräser und Löwenzahn aus
 
 | Feature | Details |
 |---|---|
-| **Isometrische Perspektive** | 45°-Ansicht, prozedural gerenderte Pflastersteine |
-| **Zufällige Stein-Skins** | Betongrau · Anthrazit · Klinker × Rechteck · Sechseck · S-Stein |
-| **2 Unkraut-Typen** | Gras (Standard) und Löwenzahn (mit Wurzelmechanik) |
-| **4 Wachstumsstadien** | Keimling → Klein → Reif → Wuchernd |
-| **Werkzeuge** | ✋ Hand – 🔧 Wurzelstecher |
-| **3 Superwaffen** | 🔥 Abflammer · ❄️ Spray · ⚡ Vibro-Stampfer |
-| **Energie-System** | Ernten füllt die Leiste, Superwaffen verbrauchen Energie |
-| **Prozedurale Sounds** | Web Audio API – keine externen Audio-Dateien nötig |
-| **Partikeleffekte** | Ernte-Blätter, Feuer-Flammen (Abflammer), Motorbürsten-Funken |
-| **Stachel-Mechanik** | Disteln lassen sich ausschließlich mit dem Kratzer entfernen |
-| **Responsive** | Desktop (Maus + Tastatur) & Mobil (Touch, optimierte Hitboxen) |
-| **Achievement-System** | Pop-ups bei Meilensteinen (10, 50, 100, 250, 500, 1000) |
+| **Realistische Draufsicht** | Prozedural gemaltes Pflaster im Läuferverband, Rasen, Blumentöpfe, Laubschatten, Schlagschatten |
+| **3 Schwierigkeitsgrade** | Sonntagsgärtner (Sandstein) · Schrebergarten-Schreck (Klinker) · Unkraut-Apokalypse (Anthrazit) |
+| **11 Unkräuter** | Tauchen nach und nach auf, teils mit eigenen Regeln (Löwenzahnwurzel, stachelige Distel, rankender Efeu, brennende Brennnessel, zähes Moos) |
+| **4 Jahreszeiten** | Eigene Optik und Regeln: Sommer lädt mehr Energie, Herbstregen beschleunigt, Winter ist zum Aufräumen da |
+| **Kombos** | Schnelles Jäten bringt bis zu 4-fache Punkte |
+| **Besucher** | Goldenes Kleeblatt (Energie, Wuchsstopp oder doppelte Punkte) und wühlender Maulwurf |
+| **3 Werkzeuge** | Hand · Kratzer (2×2 Felder, samt Wurzel) · Besen (wischen) |
+| **4 Superwaffen** | Abfackeln · Essig · Motorbürste · Giftspritze |
+| **Trophäen & Bestwerte** | 12 Errungenschaften, Bestwert je Schwierigkeitsgrad (`localStorage`) |
+| **Prozedurale Sounds** | Web Audio API mit Lautstärkeregler |
+| **Desktop & Mobil** | Maus, Finger, Hoch- und Querformat; das Feld dreht sich mit |
 | **Zero Dependencies** | Keine Frameworks, keine externen Assets – eine einzige HTML-Datei |
 
 ---
@@ -58,76 +57,42 @@ Für **GitHub Pages**: Repository-Settings → Pages → Branch `main` → Ordne
 
 ## 🎯 Steuerung
 
-### Desktop
-
 | Taste | Aktion |
 |---|---|
-| **Mausklick** | Unkraut ernten |
-| **1** | Hand auswählen |
-| **2** | Wurzelstecher auswählen |
-| **Q** | 🔥 Abflammer aktivieren |
-| **W** | ❄️ Spray aktivieren |
-| **E** | ⚡ Vibro-Stampfer aktivieren |
-| **P / Esc** | Pause / Fortsetzen |
+| **Klick / Tippen** | Werkzeug benutzen |
+| **Halten + Ziehen** | Mit dem Besen wischen, Motorbürste führen |
+| **1 / 2 / 3** | Hand / Kratzer / Besen |
+| **Q** | Abfackeln |
+| **W** | Essig (dann Feld wählen) |
+| **E** | Motorbürste (dann Feld wählen) |
+| **R** | Giftspritze (dann Feld wählen) |
+| **P / Esc** | Pause / Fortsetzen (Esc entschärft zuerst eine gewählte Superwaffe) |
+| **M** | Ton an/aus |
 
-### Mobil
-
-- **Tap** auf Unkraut → Ernten
-- **Toolbar** am unteren Bildschirmrand für Werkzeug- und Superwaffen-Wechsel
+Auf dem Handy liegen alle Werkzeuge als Tasten am Bildschirmrand.
 
 ---
 
 ## ⚙️ Balancing & Konfiguration
 
-Alle Spielparameter sind zentral im `CONFIG`-Objekt am Anfang des `<script>`-Blocks definiert:
+Alle Spielparameter stehen am Anfang des `<script>`-Blocks:
 
-```javascript
-const CONFIG = {
-  GRID_COLS: 10,                // Raster-Breite
-  GRID_ROWS: 10,                // Raster-Höhe
-  BASE_SPAWN_INTERVAL: 2500,    // Basis-Spawn in ms
-  GROWTH_TICK_MS: 3000,         // Wachstums-Intervall in ms
-  GROWTH_RATE_INCREASE: 0.0004, // Exponentielle Schwierigkeitskurve
-  DANDELION_CHANCE: 0.25,       // Löwenzahn-Wahrscheinlichkeit (0–1)
-  ABFLAMMER_COST: 100,          // Energie-Kosten Abflammer
-  SPRAY_COST: 60,               // Energie-Kosten Spray
-  STAMPFER_COST: 40,            // Energie-Kosten Vibro-Stampfer
-  SPRAY_DURATION: 10000,        // Spray-Wirkdauer in ms
-  // ... weitere Parameter im Code
-};
-```
+- `CONFIG`: Kosten, Kombo, Jahreszeitenlänge, Punkte
+- `DIFFICULTIES`: Keimrate (`spawn`), Wachstum (`tick`), Steigerung pro Sekunde (`ramp`), Verlustgrenze (`limit`)
+- `SEASONS`: Faktoren je Jahreszeit
+- `WEEDS`: Häufigkeit (`w`) und erste Jahreszeit (`from`) jeder Pflanze
 
-Einfach Werte anpassen, Datei speichern, Browser neu laden.
-
----
-
-## 🧩 Architektur
-
-```
-unkrautpanik.html   ← Alles in einer Datei
-│
-├─ HTML          Struktur: Canvas, HUD-Overlay, Toolbar, Screens
-├─ CSS           Styling: Responsive Layout, Animationen, Dark-UI
-└─ JavaScript
-   ├─ CONFIG     Zentrale Spielparameter
-   ├─ State      Globaler Spielzustand (Grid, Score, Energie, ...)
-   ├─ Audio      Prozedurale Sounds via Web Audio API
-   ├─ Rendering  Isometrische Projektion, prozedurale Grafiken
-   ├─ Logik      Spawn, Wachstum, Ernte, Superwaffen, Achievements
-   ├─ Input      Maus, Touch, Tastatur – adaptiv nach Endgerät
-   └─ Game Loop  requestAnimationFrame-basiert, 60 FPS
-```
+Die Spiellogik rechnet in echter Zeit und läuft auf 60- und 120-Hz-Displays gleich schnell.
 
 ---
 
 ## 🗺️ Roadmap (Ideen)
 
-- [ ] Progression-Curve: Neue Unkraut-Typen nach Score/Zeit freischalten
-- [x] Highscore-Persistenz via `localStorage`
-- [x] Pause-Funktion (`P` / `Esc`, Auto-Pause bei Tab-Wechsel)
+- [x] Neue Unkraut-Typen nach Zeit freischalten
+- [x] Highscore-Persistenz und Pause
+- [x] Jahreszeiten
+- [x] Lautstärkeregler
 - [ ] Mehrere Hof-Layouts / Level
-- [ ] Saisonale Skins (Herbstlaub, Schnee)
-- [ ] Sound-Optionen (Lautstärkeregler)
 - [ ] Multiplayer-Modus (geteiltes Feld)
 
 ---
